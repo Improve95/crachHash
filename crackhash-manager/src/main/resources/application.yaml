@@ -6,7 +6,7 @@ spring:
     name: crackhash-manager
 
   mongodb:
-    uri: mongodb://${MONGO_DB_USER}:${MONGO_DB_PASSWORD}@${MONGO_DB_HOSTS}/${MONGO_DB}?${MONGO_DB_ARGS}
+    uri: mongodb://${MONGO_DB_USER:mongo_user}:${MONGO_DB_PASSWORD:mongo_password}@${MONGO_DB_HOSTS:mongo-1:27017,mongo-2:27017,mongo-3:27017}/${MONGO_DB:crackhash_db_mongo}?${MONGO_DB_ARGS:authSource=admin&replicaSet=rs0}
     representation:
       uuid: standard
 
@@ -14,7 +14,7 @@ send-type: ${SEND_TYPE:rest}
 
 cluster:
   config-type: ${CLUSTER_CONFIG_TYPE:FILE}
-  info-path: ${CLUSTER_INFO_PATH:./config/clusterInfo.yaml}
+  info-path: ${CLUSTER_INFO_PATH:./config/clusterConfig.yaml}
   worker-number: ${WORKER_NUMBER:1}
   worker-uris: ${WORKER_URIS:localhost:8086}
 
