@@ -1,0 +1,52 @@
+name: manager
+environment: test
+replicaCount: 1
+
+image:
+  repository: manager
+  tag: "0.4.1"
+  pullPolicy: Never
+
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30080
+  externalTrafficPolicy: Cluster
+
+nodeSelector:
+  sprint1-manager: "true"
+
+podLabels:
+  sprint: "2"
+
+existingSecret: manager-secrets
+
+config:
+  env:
+    SEND_TYPE: rest
+    CLUSTER_CONFIG_TYPE: FILE
+    CLUSTER_INFO_PATH: /app/config/clusterConfig.yaml
+    MONGO_DB_HOSTS: mongo-1:27017,mongo-2:27017,mongo-3:27017
+    MONGO_DB: crackhash_db_mongo
+    MONGO_DB_ARGS: authSource=admin&replicaSet=rs0
+  mountPath: /app/config
+  files:
+    clusterConfig.yaml: |
+      cluster:
+        workers:
+          worker-1:
+            url: http://worker.imp-worker
+
+startupProbe:
+  httpGet:
+    path: /manager/health
+    port: http
+  periodSeconds: 5
+  failureThreshold: 60
+
+readinessProbe:
+  httpGet:
+    path: /manager/health
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 2

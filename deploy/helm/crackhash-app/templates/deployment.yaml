@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ required "Set name using an application values file" .Values.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "crackhash.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "crackhash.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "crackhash.labels" . | nindent 8 }}
+        {{- with .Values.podLabels }}
+        {{- toYaml . | nindent 8 }}
+        {{- end }}
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum | quote }}
+    spec:
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: {{ .Values.name }}
+          image: {{ printf "%s:%s" (required "Set image.repository" .Values.image.repository) (required "Set image.tag" .Values.image.tag) | quote }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.containerPort }}
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: {{ printf "%s-configmap" .Values.name }}
+            {{- with .Values.existingSecret }}
+            - secretRef:
+                name: {{ . | quote }}
+            {{- end }}
+          {{- if .Values.config.files }}
+          volumeMounts:
+            - name: app-config
+              mountPath: {{ .Values.config.mountPath | quote }}
+              readOnly: true
+          {{- end }}
+          {{- with .Values.resources }}
+          resources:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.startupProbe }}
+          startupProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+      {{- if .Values.config.files }}
+      volumes:
+        - name: app-config
+          configMap:
+            name: {{ printf "%s-configmap" .Values.name }}
+            items:
+              {{- range $key, $_ := .Values.config.files }}
+              - key: {{ $key | quote }}
+                path: {{ $key | quote }}
+              {{- end }}
+      {{- end }}

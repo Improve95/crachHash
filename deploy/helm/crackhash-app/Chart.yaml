@@ -1,0 +1,5 @@
+apiVersion: v2
+name: crackhash-app
+description: Deploy one CrackHash component with a Service and ConfigMap
+type: application
+version: 0.1.0

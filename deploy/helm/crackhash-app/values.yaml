@@ -1,0 +1,34 @@
+# Select an application with -f values-manager.yaml or -f values-worker.yaml.
+name: ""
+environment: test
+replicaCount: 1
+
+image:
+  repository: ""
+  tag: ""
+  pullPolicy: Never
+
+containerPort: 8080
+
+nodeSelector: {}
+podLabels: {}
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 256Mi
+  limits:
+    cpu: "1"
+    memory: 768Mi
+
+# The Secret is created separately in the release namespace.
+existingSecret: ""
+
+config:
+  env: {}
+  mountPath: /app/config
+  files: {}
+
+startupProbe: {}
+readinessProbe: {}
+livenessProbe: {}

@@ -1,0 +1,19 @@
+{{- if hasKey .Values.config.env "SERVER_PORT" -}}
+{{- fail "Set containerPort instead of config.env.SERVER_PORT" -}}
+{{- end -}}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ printf "%s-configmap" .Values.name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "crackhash.labels" . | nindent 4 }}
+data:
+  SERVER_PORT: {{ .Values.containerPort | quote }}
+  {{- range $key, $value := .Values.config.env }}
+  {{ $key }}: {{ $value | toString | quote }}
+  {{- end }}
+  {{- range $key, $value := .Values.config.files }}
+  {{ $key }}: |
+    {{- $value | nindent 4 }}
+  {{- end }}

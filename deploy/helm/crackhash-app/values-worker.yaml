@@ -1,0 +1,40 @@
+name: worker
+environment: test
+replicaCount: 1
+
+image:
+  repository: worker
+  tag: "0.3.1"
+  pullPolicy: Never
+
+service:
+  type: NodePort
+  port: 80
+  nodePort: 30081
+  externalTrafficPolicy: Cluster
+
+nodeSelector:
+  sprint1-worker: "true"
+
+podLabels:
+  sprint: "2"
+
+config:
+  env:
+    SEND_TYPE: rest
+    MANAGER_URL: http://manager.imp-manager
+    WORKER_NUMBER: "1"
+
+startupProbe:
+  httpGet:
+    path: /worker/health
+    port: http
+  periodSeconds: 5
+  failureThreshold: 60
+
+readinessProbe:
+  httpGet:
+    path: /worker/health
+    port: http
+  periodSeconds: 5
+  timeoutSeconds: 2
