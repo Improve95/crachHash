@@ -1,6 +1,6 @@
 name: manager
 environment: test
-replicaCount: 1
+replicaCount: 2
 
 image:
   repository: manager
